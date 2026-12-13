@@ -1133,3 +1133,114 @@ header p {
 }
 
 
+
+/* ===============================
+   POSTER CARD + MEDIA VIEWER
+=============================== */
+.package-card--poster {
+  border: 2px solid #ffd45e;
+}
+
+.card-media {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Portrait poster in a landscape slot: anchor to the top so the logo and
+   headline stay visible instead of being cropped out. */
+.card-poster {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  object-position: top center;
+  background: #0e1f4d;
+  transition: transform 0.4s ease;
+}
+
+.package-card:hover .card-poster {
+  transform: scale(1.06);
+}
+
+/* Eye button sits on every card in the packages row. */
+.card-view-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(10, 24, 66, 0.72);
+  color: #ffd45e;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.card-view-btn:hover {
+  background: rgba(10, 24, 66, 0.92);
+  transform: scale(1.12);
+}
+
+/* --- Full-size media viewer --- */
+.poster-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 15px;
+  overflow-y: auto;
+  cursor: zoom-out;
+  animation: posterFade 0.25s ease;
+}
+
+@keyframes posterFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.poster-lightbox img {
+  max-width: min(760px, 100%);
+  height: auto;
+  margin: auto;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  cursor: default;
+}
+
+.poster-lightbox video {
+  max-width: min(960px, 100%);
+  max-height: 85vh;
+  margin: auto;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  cursor: default;
+}
+
+.poster-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.poster-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}

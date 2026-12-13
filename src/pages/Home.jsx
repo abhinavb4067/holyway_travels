@@ -1,13 +1,18 @@
 import React, { useEffect, useState, useRef } from "react";
 import Typed from "typed.js";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import "./Home.css";
+
+// Promo poster for the current group departure. Drop the new artwork in
+// public/assets/posts/ and swap the filename here to feature a new yatra.
+const POSTER_IMG = "prayagraj-varanasi-ayodhya-2027.jpeg";
 
 const Home = () => {
   const [openDay, setOpenDay] = useState(null);
   const [openFAQ, setOpenFAQ] = useState(null);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
 
   const scrollRef = useRef(null);
 
@@ -51,6 +56,21 @@ const Home = () => {
       }
     };
   }, []);
+
+  // ✅ Media lightbox: close on Escape, lock background scroll
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightbox(null);
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightbox]);
 
   // ✅ Inside your component (Home.jsx)
   const packagesScrollRef = useRef(null);
@@ -229,6 +249,11 @@ const Home = () => {
           <div className="cards no-scrollbar" ref={packagesScrollRef}>
             {[
               {
+                poster: true,
+                title: "Kashi · Prayagraj · Ayodhya Yatra",
+                text: "10 days from 20 February 2027 — ₹18,999 per person with travel, food and stay included.",
+              },
+              {
                 video: "wayanad.mp4",
                 title: "Wayanad Wonders",
                 text: "Explore Edakkal Caves, Soochippara Waterfalls, and Banasura Dam — nature and adventure combined.",
@@ -258,20 +283,59 @@ const Home = () => {
                 title: "Temple Circuits",
                 text: "Combine Udupi, Dharmasthala, and Sringeri for a complete spiritual journey through sacred South India.",
               },
-            ].map((card, i) => (
-              <div className="package-card" key={i}>
-                <video
-                  src={`${process.env.PUBLIC_URL}/assets/videos/${card.video}`}
-                  className="card-video"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                />
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
-              </div>
-            ))}
+            ].map((card, i) => {
+              // Poster card shows artwork; the rest keep their looping video.
+              const media = card.poster
+                ? {
+                    type: "image",
+                    src: `${process.env.PUBLIC_URL}/assets/posts/${POSTER_IMG}`,
+                  }
+                : {
+                    type: "video",
+                    src: `${process.env.PUBLIC_URL}/assets/videos/${card.video}`,
+                  };
+
+              return (
+                <div
+                  className={`package-card${
+                    card.poster ? " package-card--poster" : ""
+                  }`}
+                  key={i}
+                >
+                  <div className="card-media">
+                    {card.poster ? (
+                      <img
+                        src={media.src}
+                        alt={card.title}
+                        className="card-poster"
+                      />
+                    ) : (
+                      <video
+                        src={media.src}
+                        className="card-video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                    )}
+
+                    <button
+                      type="button"
+                      className="card-view-btn"
+                      onClick={() => setLightbox({ ...media, title: card.title })}
+                      aria-label={`View ${card.title}`}
+                      title={`View ${card.title}`}
+                    >
+                      <Eye size={18} />
+                    </button>
+                  </div>
+
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
+                </div>
+              );
+            })}
           </div>
 
           <button
@@ -489,6 +553,43 @@ const Home = () => {
           ))}
         </div>
       </section>
+
+      {/* Full-size viewer for any package card media */}
+      {lightbox && (
+        <div
+          className="poster-lightbox"
+          onClick={() => setLightbox(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.title}
+        >
+          <button
+            type="button"
+            className="poster-lightbox-close"
+            onClick={() => setLightbox(null)}
+            aria-label="Close"
+          >
+            ×
+          </button>
+
+          {lightbox.type === "image" ? (
+            <img
+              src={lightbox.src}
+              alt={lightbox.title}
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <video
+              src={lightbox.src}
+              controls
+              autoPlay
+              loop
+              playsInline
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 };
